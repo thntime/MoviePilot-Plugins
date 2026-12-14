@@ -66,6 +66,24 @@ jobs:
             exit 0
           fi
 
+          # 先尝试对冲突块做结构化自动合并（import 块、纯新增块）
+          unresolved=""
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            if python3 scripts/sync/resolve_conflict_file.py "$file"; then
+              git add -- "$file"
+              echo "已自动合并冲突：$file"
+            else
+              unresolved="${unresolved}${file}"$'\n'
+            fi
+          done <<< "$(git diff --name-only --diff-filter=U)"
+          if [ -z "$unresolved" ]; then
+            git commit --no-edit
+            git push origin main
+            echo "::notice::冲突已自动解决，已同步上游到 main。"
+            exit 0
+          fi
+
           echo "⚠️ Merge conflicts — pushing sync-upstream branch for manual resolution."
           git merge --abort
 
@@ -97,6 +115,15 @@ jobs:
               echo "::notice::Created new sync PR for conflict resolution."
             fi
           else
-            echo "::error::检测到冲突并已推送 sync-upstream 分支，但默认 GITHUB_TOKEN 无法创建 PR。请任选其一：(1) 在仓库 Settings > Secrets > Actions 添加 SYNC_TOKEN(PAT) 后重跑以自动开 PR；(2) 手动打开 https://github.com/${GITHUB_REPOSITORY}/compare/main...sync-upstream 新建 PR 并解决冲突。"
-            exit 1
+            echo "::warning::检测到冲突并已推送 sync-upstream 分支，但未配置 SYNC_TOKEN，无法自动创建 PR；已转为 issue 告警，运行标记成功。"
+            body=$(printf '自动同步上游 `jxxghp/MoviePilot-Plugins` 遇到需要人工处理的冲突，已推送 sync-upstream 分支，运行标记成功。\n\n- 仓库：`%s`\n- 对比：https://github.com/%s/compare/main...sync-upstream\n' \
+              "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY")
+            existing=$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" \
+              --jq "[.[] | select(.title == \"上游同步失败\") | .number][0] // empty")
+            if [ -n "$existing" ]; then
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${existing}/comments" -f body="$body" > /dev/null
+            else
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="上游同步失败" -f body="$body" > /dev/null
+            fi
+            exit 0
           fi
