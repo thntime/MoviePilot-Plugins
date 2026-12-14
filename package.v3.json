@@ -895,12 +895,13 @@
     "name": "爱奇艺探索",
     "description": "让探索支持爱奇艺的数据浏览。",
     "labels": "探索",
-    "version": "2.1.5",
+    "version": "2.1.6",
     "icon": "https://raw.githubusercontent.com/jxxghp/MoviePilot-Plugins/main/icons/iqiyi_A.png",
     "author": "LLL001a",
     "level": 1,
     "system_version": ">=3.0.0",
     "history": {
+      "v2.1.6": "修复Cookie自动获取必然超时、接口返回空数据的问题，改为复用浏览器真实设备参数",
       "v2.1.5": "修复电视剧分类下剧集重复显示、重复项海报显示为剧照的问题",
       "v2.1.4": "新增Cookie解析（支持表格格式）、定时刷新配置项与快捷周期选项",
       "v2.1.3": "新增每8小时定时刷新Cookie机制，更新使用说明",
@@ -908,6 +909,23 @@
       "v2.1.1": "修复Cookie获取失败和默认分类404问题，优化首次加载速度",
       "v2.1.0": "新增媒体识别能力，支持点击海报识别媒体",
       "v2.0.0": "V3 独立大版本：适配 V3 SDK 导入规范，使用 MediaSource 枚举和统一响应格式"
+    }
+  },
+  "OTVDiscover": {
+    "name": "爱优腾探索",
+    "description": "爱奇艺、腾讯视频、优酷三站合一的探索数据源，同时把四站（含芒果TV）热播榜单注入推荐页，可分别开关。",
+    "labels": "探索,推荐,爱奇艺,腾讯视频,优酷,芒果TV",
+    "version": "1.2.1",
+    "icon": "https://raw.githubusercontent.com/jxxghp/MoviePilot-Plugins/main/icons/iqiyi_A.png",
+    "author": "hzhtcm",
+    "level": 1,
+    "system_version": ">=3.0.0",
+    "plugin_readme": "https://raw.githubusercontent.com/jxxghp/MoviePilot-Plugins/main/plugins.v3/otvdiscover/README.md",
+    "history": {
+      "v1.2.1": "推荐源改为按平台分组排序（同平台电影在前、剧集在后）。",
+      "v1.2.0": "推荐页新增电影分类：爱奇艺/腾讯/优酷/芒果TV电影热播，新增芒果电影榜单接口。",
+      "v1.1.0": "合并推荐页注入能力：统一注入爱奇艺/腾讯/优酷/芒果TV推荐源，推荐开关并入插件配置。",
+      "v1.0.0": "初始版本：合并爱奇艺/腾讯视频/优酷三个探索数据源，保留识别回传、Cookie自动刷新与历史数据迁移。"
     }
   },
   "EmailMsg": {
